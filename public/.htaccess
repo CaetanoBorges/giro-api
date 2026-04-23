@@ -1,0 +1,13 @@
+# Habilita o módulo de reescrita de URL do Apache.
+Options -MultiViews
+RewriteEngine On
+
+# Preserva o caminho base caso a aplicação rode em subpasta.
+RewriteBase /
+
+# Permite acesso direto a arquivos e diretórios existentes.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Redireciona qualquer outra requisição para o ponto de entrada da API.
+RewriteRule ^ entrada.php [QSA,L]
