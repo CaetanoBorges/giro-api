@@ -4,7 +4,7 @@ namespace App\Repositories\Implementations;
 
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Models\Session;
-use App\Models\DocumentData;
+use App\Models\DocumentData; 
 use PDO;
 
 class UserRepository extends BaseRepository implements UserRepositoryInterface
@@ -63,6 +63,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             if ($sub) {
                 $session->subscriptionStart = $sub['start_date'];
                 $session->subscriptionEnd = $sub['end_date'];
+                $session->subscriptionStatus = $sub['active'] ? 'active' : 'inactive';
             }
         }
         
@@ -89,6 +90,62 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             'created_at' => $model->createdAt,
             'updated_at' => date('Y-m-d H:i:s')
         ];
+    }
+    
+    //CRIADA MANUALMENTE PARA CRIAR USUÁRIO COM DOCUMENTO
+    public function createUser(string $data): array
+    {
+        $dataArray = json_decode($data, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new \InvalidArgumentException('Invalid JSON data provided');
+        }   
+        $id = $this->generateUuid();
+
+        $this->beginTransaction();
+        
+        try{
+            $stmt = $this->db->prepare("
+            INSERT INTO {$this->table} (id, name, email, password, phone, role)
+            VALUES (:id, :name, :email, :password, :phone, :role) ");
+            $stmt->execute([
+                ':id' => $id,
+                ':name' => $dataArray['name'],
+                ':email' => $dataArray['email'],
+                ':password' => password_hash($dataArray['password'], PASSWORD_BCRYPT),
+                ':phone' => $dataArray['phone'] ?? null,
+                ':role' => $dataArray['role']
+            ]);
+
+            if (isset($dataArray['documentData'])) {
+                $docData = $dataArray['documentData'];
+                $stmt = $this->db->prepare("
+                    INSERT INTO document_data (user_id, scan_id, nome, numero, provincia, nascimento, genero, estado, validade)
+                    VALUES (:user_id, :scan_id, :nome, :numero, :provincia, :nascimento, :genero, :estado, :validade)
+                ");
+                $stmt->execute([
+                    ':user_id' => $id,
+                    ':scan_id' => $docData['scanId'],
+                    ':nome' => $docData['campos']['nome'],
+                    ':numero' => $docData['campos']['numero'],
+                    ':provincia' => $docData['campos']['provincia'],
+                    ':nascimento' => $docData['campos']['nascimento'],
+                    ':genero' => $docData['campos']['genero'],
+                    ':estado' => $docData['campos']['estado'],
+                    ':validade' => $docData['campos']['validade']
+                ]);
+                
+            }else{
+                throw new \Exception("Document data is required for user creation");
+            }
+
+
+            $this->commitTransaction();
+        } catch (\Exception $e) {
+            $this->rollbackTransaction();
+            throw $e;
+        }
+        
+        return $dataArray;
     }
     
     public function findByEmail(string $email): ?Session
@@ -247,7 +304,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 COUNT(rv.id) as total_reviews
             FROM users u 
             LEFT JOIN rides r ON u.id = r.passenger_id 
-            LEFT JOIN reviews rv ON u.id = rv.author_id AND rv.author_role = 'passageiro'
+            LEFT JOIN reviews rv ON u.id = rv.reviewed_id AND rv.author_role = 'motorista'
             WHERE u.id = :passenger_id
             GROUP BY u.id
         ";

@@ -9,7 +9,7 @@ use PDOException;
 
 /**
  * Repositório Base Abstrato
- * Implementa métodos comuns para todos os repositórios
+ * Implementa métodos comuns para todos os repositórios 
  */
 abstract class BaseRepository implements BaseRepositoryInterface
 {

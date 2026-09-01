@@ -40,6 +40,7 @@ class Session extends BaseModel
     public ?string $avatar;
     public ?string $subscriptionStart;
     public ?string $subscriptionEnd;
+    public ?string $subscriptionStatus;
     public ?string $provincia;
 
     private array $validRoles = ['passageiro', 'motorista'];
