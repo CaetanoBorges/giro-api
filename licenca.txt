@@ -1,0 +1,11 @@
+
+Este é o conjunto completo de arquivos para o projeto GIRO Ride API, incluindo:
+
+1. **composer.json** - Todas as dependências necessárias
+2. **.env.example** - Configurações de ambiente
+3. **index.php** - Entrypoint da aplicação
+5. **src/Helpers/functions.php** - Funções auxiliares
+6. **src/Routes/api.php** - Definição de todas as rotas
+7. **src/Middlewares/AuthMiddleware.php** - Middleware de autenticação
+
+Para usar, basta executar `composer install` e configurar o arquivo `.env`! 🚀

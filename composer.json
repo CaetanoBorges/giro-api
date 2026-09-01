@@ -1,0 +1,174 @@
+{
+    "name": "giro/ride-api",
+    "description": "API REST para o sistema GIRO Ride - Plataforma de transporte por aplicativo em Angola",
+    "type": "project",
+    "keywords": [
+        "ride",
+        "transport",
+        "api",
+        "rest",
+        "giro",
+        "angola",
+        "taxi",
+        "mobility"
+    ],
+    "homepage": "https://giro-ride.com",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "GIRO Ride Team",
+            "email": "dev@giro-ride.com",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "email": "support@giro-ride.com",
+        "issues": "https://github.com/giro-ride/api/issues",
+        "source": "https://github.com/giro-ride/api"
+    },
+    "require": {
+        "firebase/php-jwt": "^7",
+        "vlucas/phpdotenv": "^5.5",
+        "monolog/monolog": "^3.4",
+        "phpmailer/phpmailer": "^6.8",
+        "ramsey/uuid": "^4.7",
+        "guzzlehttp/guzzle": "^7.8",
+        "predis/predis": "^2.2",
+        "slim/slim": "4.*",
+        "slim/psr7": "^1.8",
+        "saikiran/geohash": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/",
+            "App\\Controllers\\": "src/Controllers/",
+            "App\\Models\\": "src/Models/",
+            "App\\Repositories\\": "src/Repositories/",
+            "App\\Services\\": "src/Services/",
+            "App\\Middlewares\\": "src/Middlewares/",
+            "App\\Routes\\": "src/Routes/",
+            "App\\Core\\": "src/Core/",
+            "App\\Helpers\\": "src/Helpers/"
+        },
+        "files": [
+            "src/Helpers/functions.php"
+        ],
+        "classmap": [
+            "database/factories/",
+            "database/seeds/"
+        ]
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-update-cmd": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "start": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -S localhost:8000 -t public"
+        ],
+        "test": [
+            "@php ./vendor/bin/phpunit"
+        ],
+        "test-coverage": [
+            "@php ./vendor/bin/phpunit --coverage-html coverage"
+        ],
+        "test-feature": [
+            "@php ./vendor/bin/phpunit tests/Feature"
+        ],
+        "test-unit": [
+            "@php ./vendor/bin/phpunit tests/Unit"
+        ],
+        "test-integration": [
+            "@php ./vendor/bin/phpunit tests/Integration"
+        ],
+        "test-parallel": [
+            "@php ./vendor/bin/paratest"
+        ],
+        "test-mutation": [
+            "@php ./vendor/bin/infection"
+        ],
+        "analyze": [
+            "@php ./vendor/bin/phpstan analyse src --level=max"
+        ],
+        "phpstan": [
+            "@php ./vendor/bin/phpstan analyse"
+        ],
+        "cs-check": [
+            "@php ./vendor/bin/phpcs --standard=PSR12 src"
+        ],
+        "cs-fix": [
+            "@php ./vendor/bin/phpcbf --standard=PSR12 src"
+        ],
+        "php-cs-fixer": [
+            "@php ./vendor/bin/php-cs-fixer fix src --rules=@PSR12"
+        ],
+        "php-cs-fixer-dry": [
+            "@php ./vendor/bin/php-cs-fixer fix src --rules=@PSR12 --dry-run"
+        ],
+        "phpcpd": [
+            "@php ./vendor/bin/phpcpd src"
+        ],
+        "phpmd": [
+            "@php ./vendor/bin/phpmd src text cleancode,codesize,controversial,design,naming,unusedcode"
+        ],
+        "benchmark": [
+            "@php ./vendor/bin/phpbench run --report=default"
+        ],
+        "prod": [
+            "composer install --no-dev --optimize-autoloader",
+            "composer optimize",
+            "composer cache-warmup"
+        ],
+        "deploy": [
+            "@prod",
+            "@db-migrate",
+            "@cache-clear"
+        ],
+        "check": [
+            "@cs-check",
+            "@analyze",
+            "@test"
+        ],
+        "pre-commit": [
+            "@cs-fix",
+            "@analyze",
+            "@test-unit"
+        ],
+        "security-check": [
+            "@php ./vendor/bin/security-checker security:check"
+        ]
+    },
+    "scripts-descriptions": {
+        "start": "Inicia o servidor de desenvolvimento",
+        "test": "Executa todos os testes",
+        "test-coverage": "Executa testes com cobertura de código",
+        "analyze": "Analisa o código com PHPStan (nível máximo)",
+        "cs-check": "Verifica o estilo de código (PSR12)",
+        "cs-fix": "Corrige o estilo de código automaticamente",
+        "benchmark": "Executa benchmarks de performance",
+        "db-migrate": "Executa migrações do banco de dados",
+        "db-seed": "Popula o banco com dados de exemplo",
+        "db-reset": "Reseta o banco de dados (drop, create, seed)",
+        "cache-clear": "Limpa o cache da aplicação",
+        "jwt-generate": "Gera uma nova chave JWT",
+        "optimize": "Otimiza a aplicação para produção",
+        "routes-list": "Lista todas as rotas registradas",
+        "deploy": "Prepara a aplicação para deploy",
+        "check": "Verifica código, estilo e testes",
+        "pre-commit": "Executa verificações antes do commit"
+    },
+    "config": {
+        
+        "allow-plugins": {
+            "php-http/discovery": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "phpstan/extension-installer": true
+        },
+        "preferred-install": {
+            "*": "dist"
+        }
+    }
+}

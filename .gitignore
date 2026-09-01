@@ -1,0 +1,12 @@
+
+vendor/
+.env
+storage/
+uploads/
+tests/coverage/
+.idea/
+.vscode/
+composer.lock
+*.log
+*.cache
+*.tmp
