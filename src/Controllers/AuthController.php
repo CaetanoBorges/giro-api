@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Repositories\Interfaces\UserRepositoryInterface;
+use App\Repositories\Implementations\UserRepository;
 use App\Models\Session;
 
 /**
@@ -15,8 +16,9 @@ class AuthController extends BaseController
 
     protected function initialize(): void
     {
-        $this->userRepository = $this->container->user();
-        $this->jwtSecret = $_ENV['JWT_SECRET'] ?? 'default_secret_key_change_this';
+
+        $this->userRepository = new UserRepository($this->pdo);
+        $this->jwtSecret = $_ENV['JWT_SECRET'] ?? '7sKp8xR9vN2mQw5jTfLcXyZ1aB3eF6hU=';
     }
 
     /**
@@ -29,9 +31,9 @@ class AuthController extends BaseController
             'name' => 'required|min:3|max:255',
             'email' => 'required|email|max:255',
             'password' => 'required|min:6|max:255',
-            'role' => 'required|max:255',
+            'role' => 'max:255',
             'documentData' => 'required',
-            'phone' => 'required|max:20'
+            'phone' => 'max:20'
         ];
 
         $errors = $this->validate($data, $rules);
@@ -58,41 +60,10 @@ class AuthController extends BaseController
             $this->errorResponse('Escanee o bilhete antes de concluir o cadastro', 400);
         }
 
-        $role = in_array($data['role'], ['passageiro', 'motorista']) ? $data['role'] : 'passageiro';
-
-        $userData = [
-            'id' => $this->generateUuid(),
-            'name' => $data['name'],
-            'email' => strtolower($data['email']),
-            'password' => password_hash($data['password'], PASSWORD_DEFAULT),
-            'phone' => $data['phone'],
-            'role' => $role,
-            'email_verified' => false,
-            'phone_verified' => false,
-            'provincia' => $data['documentData']['campos']['provincia'] ?? null
-        ];
-
-        $user = $this->userRepository->create($userData);
-
-        $documentData = $data['documentData'];
-        $stmt = $this->userRepository->db->prepare("
-            INSERT INTO document_data (id, user_id, scan_id, nome, numero, provincia, nascimento, genero, estado, validade)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ");
-        $stmt->execute([
-            $this->generateUuid(),
-            $user->id,
-            $documentData['scanId'],
-            $documentData['campos']['nome'],
-            $documentData['campos']['numero'],
-            $documentData['campos']['provincia'],
-            $documentData['campos']['nascimento'],
-            $documentData['campos']['genero'],
-            $documentData['campos']['estado'],
-            $documentData['campos']['validade']
-        ]);
-
+        $user =  $this->userRepository->createUser($data);
         $token = $this->generateToken($user);
+        unset($user->id);
+        
 
         $this->successResponse([
             'user' => $user,

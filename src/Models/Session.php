@@ -47,7 +47,7 @@ class Session extends BaseModel
 
     public function __construct(array $data = [])
     {
-        $this->id = $data['id'] ?? $this->generateUuid();
+        /* $this->id = $data['id'] ?? $this->generateUuid(); */
         $this->name = $data['name'] ?? null;
         $this->email = $data['email'] ?? null;
         $this->phone = $data['phone'] ?? null;

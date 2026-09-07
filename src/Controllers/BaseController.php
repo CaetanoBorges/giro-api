@@ -24,10 +24,14 @@ abstract class BaseController
     protected array $errors = [];
     protected array $validationRules = [];
     protected array $messages = [];
+    protected \PDO $pdo;
 
     public function __construct()
     {
         $this->container = RepositoryService::getInstance();
+        if (!isset($this->pdo)) {
+            $this->pdo = new \PDO('mysql:host=localhost;dbname='.$_ENV['DB_NAME'].';charset='.$_ENV['DB_CHARSET'].'', $_ENV['DB_USER'], $_ENV['DB_PASSWORD'] );
+        }
         $this->initialize();
     }
 

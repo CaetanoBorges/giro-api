@@ -1,6 +1,6 @@
 
 vendor/
-.env
+
 storage/
 uploads/
 tests/coverage/

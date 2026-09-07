@@ -29,6 +29,8 @@ class DocumentData extends BaseModel
             'estado' => null,
             'validade' => null
         ];
+
+        return $this->campos;
     }
 
     public function validate(): array

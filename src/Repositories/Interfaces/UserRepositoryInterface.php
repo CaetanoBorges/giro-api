@@ -19,5 +19,5 @@ interface UserRepositoryInterface extends BaseRepositoryInterface
     public function getDriverStats(string $driverId): array;
     public function getPassengerStats(string $passengerId): array;
     public function searchUsers(string $query, array $filters = []): array;
-    public function createUser(string $data): array;
+    public function createUser(array $data): ?Session;
 }

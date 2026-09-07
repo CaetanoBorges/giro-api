@@ -13,16 +13,14 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     {
         $this->table = 'users';
         $this->modelClass = Session::class;
-        $this->fillable = [
-            'id', 'name', 'email', 'password', 'phone', 'role',
-            'email_verified', 'phone_verified', 'avatar', 'provincia',
+        $this->fillable = ['name', 'email', 'password', 'phone', 'role',
             'created_at', 'updated_at', 'deleted_at'
         ];
-        $this->hidden = ['password', 'deleted_at'];
+        $this->hidden = ['password', 'deleted_at', 'id'];
     }
     
     protected function mapToModel(array $data): object
-    {
+    { 
         $session = new Session();
         $session->id = $data['id'];
         $session->name = $data['name'];
@@ -32,8 +30,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         $session->createdAt = $data['created_at'];
         $session->emailVerified = (bool) $data['email_verified'];
         $session->phoneVerified = (bool) $data['phone_verified'];
-        $session->avatar = $data['avatar'];
-        $session->provincia = $data['provincia'];
+        $session->avatar = $data['avatar'] ?? null;
+        $session->provincia = $data['documentData']['provincia'] ?? null;
         
         // Buscar document_data se existir
         $stmt = $this->db->prepare("SELECT * FROM document_data WHERE user_id = :user_id");
@@ -42,7 +40,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         
         if ($docData) {
             $session->documentData = new DocumentData([
-                'scanId' => $docData['scan_id'],
+                'scanId' => $docData['id'],
                 'campos' => [
                     'nome' => $docData['nome'],
                     'numero' => $docData['numero'],
@@ -56,11 +54,11 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         }
         
         // Buscar subscription se for motorista
-        if ($data['role'] === 'motorista') {
+        if ($data['role'] == 'motorista') {
             $stmt = $this->db->prepare("SELECT * FROM subscriptions WHERE user_id = :user_id");
             $stmt->execute([':user_id' => $data['id']]);
             $sub = $stmt->fetch(PDO::FETCH_ASSOC);
-            if ($sub) {
+            if (count($sub) > 0) {
                 $session->subscriptionStart = $sub['start_date'];
                 $session->subscriptionEnd = $sub['end_date'];
                 $session->subscriptionStatus = $sub['active'] ? 'active' : 'inactive';
@@ -93,13 +91,17 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     }
     
     //CRIADA MANUALMENTE PARA CRIAR USUÁRIO COM DOCUMENTO
-    public function createUser(string $data): array
+    public function createUser(array $data): ?Session
     {
-        $dataArray = json_decode($data, true);
+        
         if (json_last_error() !== JSON_ERROR_NONE) {
             throw new \InvalidArgumentException('Invalid JSON data provided');
         }   
-        $id = $this->generateUuid();
+        
+        $data['id'] = $this->generateUuid();
+        $data['created_at'] = date('Y-m-d H:i:s');
+        $data['email_verified'] = (bool) 0;
+        $data['phone_verified'] = (bool) 0;
 
         $this->beginTransaction();
         
@@ -108,23 +110,23 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             INSERT INTO {$this->table} (id, name, email, password, phone, role)
             VALUES (:id, :name, :email, :password, :phone, :role) ");
             $stmt->execute([
-                ':id' => $id,
-                ':name' => $dataArray['name'],
-                ':email' => $dataArray['email'],
-                ':password' => password_hash($dataArray['password'], PASSWORD_BCRYPT),
-                ':phone' => $dataArray['phone'] ?? null,
-                ':role' => $dataArray['role']
+                ':id' => $data['id'],
+                ':name' => $data['name'],
+                ':email' => $data['email'],
+                ':password' => password_hash($data['password'], PASSWORD_BCRYPT),
+                ':phone' => $data['phone'] ?? null,
+                ':role' => $data['role'] ?? 'passageiro'
             ]);
 
-            if (isset($dataArray['documentData'])) {
-                $docData = $dataArray['documentData'];
+            if (isset($data['documentData'])) {
+                $docData = $data['documentData'];
                 $stmt = $this->db->prepare("
-                    INSERT INTO document_data (user_id, scan_id, nome, numero, provincia, nascimento, genero, estado, validade)
-                    VALUES (:user_id, :scan_id, :nome, :numero, :provincia, :nascimento, :genero, :estado, :validade)
+                    INSERT INTO document_data (id, user_id, nome, numero, provincia, nascimento, genero, estado, validade)
+                    VALUES (:id, :user_id, :nome, :numero, :provincia, :nascimento, :genero, :estado, :validade)
                 ");
                 $stmt->execute([
-                    ':user_id' => $id,
-                    ':scan_id' => $docData['scanId'],
+                    ':id' => $docData['scanId'],
+                    ':user_id' => $data['id'],
                     ':nome' => $docData['campos']['nome'],
                     ':numero' => $docData['campos']['numero'],
                     ':provincia' => $docData['campos']['provincia'],
@@ -145,7 +147,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             throw $e;
         }
         
-        return $dataArray;
+        return $this->mapToModel($data);
     }
     
     public function findByEmail(string $email): ?Session
@@ -169,9 +171,9 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         $stmt = $this->db->prepare("
             SELECT u.* FROM users u 
             JOIN document_data d ON u.id = d.user_id 
-            WHERE d.scan_id = :scan_id AND u.deleted_at IS NULL
+            WHERE d.id = :id AND u.deleted_at IS NULL
         ");
-        $stmt->execute([':scan_id' => $scanId]);
+        $stmt->execute([':id' => $scanId]);
         $data = $stmt->fetch(PDO::FETCH_ASSOC);
         return $data ? $this->mapToModel($data) : null;
     }

@@ -68,12 +68,12 @@ class RepositoryService
      */
     public function user(): UserRepositoryInterface
     {
-        return $this->get('user');
+        return $this->get('UserRepositoryInterface');
     }
     
     public function ride(): RideRepositoryInterface
     {
-        return $this->get('ride');
+        return $this->get('RideRepository');
     }
     
     public function vehicle(): VehicleRepositoryInterface
