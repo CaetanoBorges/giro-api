@@ -77,17 +77,31 @@ class AuthController extends BaseController
      */
     public function login(array $data): void
     {
+        $user = null;
         $rules = [
             'email' => 'required|email',
+            'phone' => 'required|phone',
             'password' => 'required|min:6'
         ];
+
+        if(isset($data['email'])) {
+            unset($rules['phone']);
+        } elseif(isset($data['phone'])) {
+            unset($rules['email']);
+        } else {
+            $this->errorResponse('Informe email ou telefone', 400);
+        }
 
         $errors = $this->validate($data, $rules);
         if (!empty($errors)) {
             $this->errorResponse('Credenciais inválidas', 400);
         }
 
-        $user = $this->userRepository->findByEmail($data['email']);
+        if(isset($data['phone'])) {
+            $user = $this->userRepository->findByPhone($data['phone']);
+        } else {
+            $user = $this->userRepository->findByEmail($data['email']);
+        }
 
         if (!$user || !password_verify($data['password'], $user->password ?? '')) {
             $this->errorResponse('Credenciais inválidas', 401);

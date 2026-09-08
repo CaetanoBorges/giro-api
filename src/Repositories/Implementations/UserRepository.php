@@ -32,6 +32,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         $session->phoneVerified = (bool) $data['phone_verified'];
         $session->avatar = $data['avatar'] ?? null;
         $session->provincia = $data['documentData']['provincia'] ?? null;
+        $session->password = $data['password'] ?? null;
         
         // Buscar document_data se existir
         $stmt = $this->db->prepare("SELECT * FROM document_data WHERE user_id = :user_id");

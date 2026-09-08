@@ -26,7 +26,7 @@ class Session extends BaseModel
         'provincia'
     ];
 
-    protected array $hidden = ['documentData'];
+    protected array $hidden = ['id', 'password','provincia','name'];
 
     public ?string $id;
     public ?string $name;
@@ -42,6 +42,7 @@ class Session extends BaseModel
     public ?string $subscriptionEnd;
     public ?string $subscriptionStatus;
     public ?string $provincia;
+    public ?string $password;
 
     private array $validRoles = ['passageiro', 'motorista'];
 
@@ -60,6 +61,7 @@ class Session extends BaseModel
         $this->subscriptionStart = $data['subscriptionStart'] ?? null;
         $this->subscriptionEnd = $data['subscriptionEnd'] ?? null;
         $this->provincia = $data['provincia'] ?? null;
+        $this->password = $data['password'] ?? null;
     }
 
     private function generateUuid(): string

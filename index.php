@@ -29,4 +29,32 @@ $app->post('/auth/register', function (Request $request, Response $response, $ar
     return $response;
 });
 
+$app->post('/auth/login', function (Request $request, Response $response, $args) {
+    
+    $rawData = $request->getBody()->getContents();
+    $data = json_decode($rawData, true);
+    $controller = new AuthController();
+    $res = ($controller->login($data));
+    $response->getBody()->write("Login ".($res));
+    return $response;
+});
+$app->get('/auth/me', function (Request $request, Response $response, $args) {
+    
+    $rawData = $request->getBody()->getContents();
+    $data = json_decode($rawData, true);
+    $controller = new AuthController();
+    $res = ($controller->me());
+    $response->getBody()->write("Me ".($res));
+    return $response;
+});
+$app->patch('/auth/account', function (Request $request, Response $response, $args) {
+    
+    $rawData = $request->getBody()->getContents();
+    $data = json_decode($rawData, true);
+    $controller = new AuthController();
+    $res = ($controller->updateAccount($data));
+    $response->getBody()->write("account ".($res));
+    return $response;
+});
+
 $app->run();

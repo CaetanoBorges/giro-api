@@ -12,6 +12,8 @@ use App\Models\Notification;
 use App\Models\Subscription;
 use App\Models\FavoriteRoute;
 use App\Models\PriceCalculator;
+use App\Repositories\Implementations\UserRepository;
+use App\Repositories\Implementations\RideRepository;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 
@@ -20,7 +22,6 @@ use Firebase\JWT\Key;
  */
 abstract class BaseController
 {
-    protected RepositoryService $container;
     protected array $errors = [];
     protected array $validationRules = [];
     protected array $messages = [];
@@ -28,7 +29,7 @@ abstract class BaseController
 
     public function __construct()
     {
-        $this->container = RepositoryService::getInstance();
+
         if (!isset($this->pdo)) {
             $this->pdo = new \PDO('mysql:host=localhost;dbname='.$_ENV['DB_NAME'].';charset='.$_ENV['DB_CHARSET'].'', $_ENV['DB_USER'], $_ENV['DB_PASSWORD'] );
         }
@@ -111,7 +112,7 @@ abstract class BaseController
         try {
             $decoded = JWT::decode($token, new Key($_ENV['JWT_SECRET'], 'HS256'));
 
-            $userRepo = $this->container->user();
+            $userRepo = new UserRepository($this->pdo);
             return $userRepo->find($decoded->sub);
         } catch (\Exception $e) {
             return null;
@@ -122,7 +123,7 @@ abstract class BaseController
     {
         $user = $this->getAuthenticatedUser();
         if (!$user) {
-            $this->errorResponse('Não autenticado', 401);
+            $this->errorResponse('Não autenticado '.$user, 401);
         }
         return $user;
     }
@@ -149,7 +150,7 @@ abstract class BaseController
 
     protected function validateRideOwnership(string $rideId, string $userId, string $role): bool
     {
-        $rideRepo = $this->container->ride();
+        $rideRepo = new RideRepository($this->pdo);
         $ride = $rideRepo->find($rideId);
 
         if (!$ride) {
