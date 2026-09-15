@@ -59,7 +59,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             $stmt = $this->db->prepare("SELECT * FROM subscriptions WHERE user_id = :user_id");
             $stmt->execute([':user_id' => $data['id']]);
             $sub = $stmt->fetch(PDO::FETCH_ASSOC);
-            if (count($sub) > 0) {
+            if (isset($sub) || count($sub) > 0) {
                 $session->subscriptionStart = $sub['start_date'];
                 $session->subscriptionEnd = $sub['end_date'];
                 $session->subscriptionStatus = $sub['active'] ? 'active' : 'inactive';
@@ -139,6 +139,27 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 
             }else{
                 throw new \Exception("Document data is required for user creation");
+            }
+
+            if (($data['role'] == 'motorista')) {
+                $stmt = $this->db->prepare("
+                    INSERT INTO subscriptions (id, user_id, active, start_date, end_date, plan)
+                    VALUES (:id, :user_id, :active, :start_date, :end_date, :plan)
+                ");
+                $dataHoje = date('Y-m-d H:i:s');  // 15/01/2024
+                // Convert Y-m-d H:i:s to Y-m-d first (strtotime needs recognizable format)
+                $converterData = \DateTime::createFromFormat('Y-m-d H:i:s', $dataHoje);
+                $newDate = date('Y-m-d H:i:s', strtotime('+7 days', $converterData->getTimestamp()));
+                $dataMaisSeteDias = $newDate;  // 22/01/2024
+                $stmt->execute([
+                    ':id' => $this->generateUuid(),
+                    ':user_id' => $data['id'],
+                    ':active' => true ?? 0,
+                    ':start_date' => $dataHoje ?? null,
+                    ':end_date' => $dataMaisSeteDias ?? null,
+                    ':plan' => 'basic'
+                ]);
+                
             }
 
 
