@@ -14,8 +14,8 @@ interface UserRepositoryInterface extends BaseRepositoryInterface
     public function getPassengersWithRideHistory(int $limit = 10): array;
     public function updateEmail(string $userId, string $newEmail): Session;
     public function updatePhone(string $userId, string $newPhone): Session;
-    public function verifyEmail(string $userId): bool;
-    public function verifyPhone(string $userId): bool;
+    public function verifyEmail(string $userId, string $codigo): bool;
+    public function verifyPhone(string $userId, string $codigo): bool;
     public function getDriverStats(string $driverId): array;
     public function getPassengerStats(string $passengerId): array;
     public function searchUsers(string $query, array $filters = []): array;

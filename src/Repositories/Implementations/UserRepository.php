@@ -5,6 +5,7 @@ namespace App\Repositories\Implementations;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Models\Session;
 use App\Models\DocumentData; 
+use App\Helpers\ApiRequests; 
 use PDO;
 
 class UserRepository extends BaseRepository implements UserRepositoryInterface
@@ -283,16 +284,34 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         ]);
     }
     
-    public function verifyEmail(string $userId): bool
+    public function verifyEmail(string $userId, string $codigo): bool
     {
-        $result = $this->update($userId, ['email_verified' => true]);
-        return $result !== null;
+        $stmt = $this->db->prepare("SELECT * FROM {$this->table} WHERE id = :user_id AND codigo = :codigo AND  deleted_at IS NULL");
+        $stmt->execute([':user_id' => $userId, ':codigo' => $codigo]);
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        if(count($results) == 0){
+            return false;
+        }
+        $result = $this->db->prepare("UPDATE {$this->table} SET email_verified = 1, codigo = NULL WHERE id = :user_id");
+        $result->execute([':user_id' => $userId]);
+
+        $res = $this->find($userId);
+        return $res !== null;
     }
     
-    public function verifyPhone(string $userId): bool
+    public function verifyPhone(string $userId, string $codigo): bool
     {
-        $result = $this->update($userId, ['phone_verified' => true]);
-        return $result !== null;
+        $stmt = $this->db->prepare("SELECT * FROM {$this->table} WHERE id = :user_id AND codigo = :codigo AND  deleted_at IS NULL");
+        $stmt->execute([':user_id' => $userId, ':codigo' => $codigo]);
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        if(count($results) == 0){
+            return false;
+        }
+        $result = $this->db->prepare("UPDATE {$this->table} SET phone_verified = 1, codigo = NULL WHERE id = :user_id");
+        $result->execute([':user_id' => $userId]);
+
+        $res = $this->find($userId);
+        return $res !== null;
     }
     
     public function getDriverStats(string $driverId): array

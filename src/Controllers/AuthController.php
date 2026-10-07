@@ -185,17 +185,20 @@ class AuthController extends BaseController
     public function verify(string $type, array $data): void
     {
         $user = $this->requireAuth();
-
+        $resultado = false;
         if (!in_array($type, ['email', 'phone'])) {
             $this->errorResponse('Tipo de verificação inválido', 400);
         }
 
         if ($type === 'email') {
-            $this->userRepository->verifyEmail($user->id);
+            $resultado=$this->userRepository->verifyEmail($user->id, $data['codigo']); 
         } else {
-            $this->userRepository->verifyPhone($user->id);
+            $resultado=$this->userRepository->verifyPhone($user->id, $data['codigo']);
         }
 
+        if (!$resultado) {
+            $this->errorResponse('Código inválido ['.$resultado.']', 400);
+        }
         $updatedUser = $this->userRepository->find($user->id);
         $this->successResponse(['user' => $updatedUser]);
     }
