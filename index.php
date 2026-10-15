@@ -57,6 +57,16 @@ $app->patch('/auth/account', function (Request $request, Response $response, $ar
     return $response;
 });
 
+$app->post('/auth/code-to-verify/{type}', function (Request $request, Response $response, $args) {
+    
+    $rawData = $request->getBody()->getContents();
+    $data = json_decode($rawData, true);
+    $controller = new AuthController();
+    $res = ($controller->codeToVerify($args['type']));
+    $response->getBody()->write("account ".($res));
+    return $response;
+});
+
 $app->post('/auth/verify/{type}', function (Request $request, Response $response, $args) {
     
     $rawData = $request->getBody()->getContents();

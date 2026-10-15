@@ -5,8 +5,12 @@ namespace App\Repositories\Implementations;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Models\Session;
 use App\Models\DocumentData; 
-use App\Helpers\ApiRequests; 
+use App\Helpers\ApiRequests;
 use PDO;
+
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\SMTP;
+use PHPMailer\PHPMailer\Exception;
 
 class UserRepository extends BaseRepository implements UserRepositoryInterface
 {
@@ -284,6 +288,49 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         ]);
     }
     
+    public function sendCodeEmail(string $userId): bool
+    {   
+        $codigo = seisDigitosRandom();
+        $stmt = $this->db->prepare("SELECT email FROM {$this->table} WHERE id = :user_id AND  deleted_at IS NULL");
+        $stmt->execute([':user_id' => $userId]);
+        $email = $stmt->fetch(PDO::FETCH_COLUMN) ?: "";
+        if(strlen($email) > 6){
+            $mail = new PHPMailer(true);
+            try {
+                $envio = new ApiRequests;
+                $envio->enviaEmail($mail, $email,"Código de verificação", "Seu código de verificação é: ".$codigo);
+            } catch (Exception $e) {
+                echo "Erro ao enviar e-mail: {$mail->ErrorInfo}";
+                return false;
+            }
+        }
+        $result = $this->db->prepare("UPDATE {$this->table} SET codigo = :codigo WHERE id = :user_id");
+        $result->execute([':codigo'=> $codigo,':user_id' => $userId]);
+
+        $res = $this->find($userId);
+        return $res !== null;
+    }
+    
+
+    public function sendCodePhone(string $userId): bool
+    {
+        $codigo = seisDigitosRandom();
+        $stmt = $this->db->prepare("SELECT phone FROM {$this->table} WHERE id = :user_id AND  deleted_at IS NULL");
+        $stmt->execute([':user_id' => $userId]);
+        $telefone = $stmt->fetch(PDO::FETCH_COLUMN) ?: "";
+        if(strlen($telefone)  > 8){
+            $envio = new ApiRequests;
+            $envio::setRemetente('CAETANO');
+            $envio::enviaSMS($telefone, "$codigo, use esse número para verificar o seu telefone...");
+        }
+        $result = $this->db->prepare("UPDATE {$this->table} SET codigo = :codigo WHERE id = :user_id");
+        $result->execute([':codigo' => $codigo, ':user_id' => $userId]);
+
+        $res = $this->find($userId);
+        return $res !== null;
+    }
+    
+
     public function verifyEmail(string $userId, string $codigo): bool
     {
         $stmt = $this->db->prepare("SELECT * FROM {$this->table} WHERE id = :user_id AND codigo = :codigo AND  deleted_at IS NULL");

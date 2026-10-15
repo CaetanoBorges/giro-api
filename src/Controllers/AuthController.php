@@ -5,6 +5,8 @@ namespace App\Controllers;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Repositories\Implementations\UserRepository;
 use App\Models\Session;
+use App\Helpers\ApiRequests;
+use \PHPMailer\PHPMailer;
 
 /**
  * Controlador de Autenticação
@@ -198,6 +200,30 @@ class AuthController extends BaseController
 
         if (!$resultado) {
             $this->errorResponse('Código inválido ['.$resultado.']', 400);
+        }
+        $updatedUser = $this->userRepository->find($user->id);
+        $this->successResponse(['user' => $updatedUser]);
+    }
+    /**
+     * POST /api/auth/code-to-verify/{type}
+     * Verifica email ou telefone
+     */
+    public function codeToVerify(string $type): void
+    {
+        $user = $this->requireAuth();
+        $resultado = false;
+        if (!in_array($type, ['email', 'phone'])) {
+            $this->errorResponse('Tipo de codigo inválido', 400);
+        }
+
+        if ($type === 'email') {
+            $resultado=$this->userRepository->sendCodeEmail($user->id); 
+        } else {
+            $resultado=$this->userRepository->sendCodePhone($user->id);
+        }
+
+        if (!$resultado) {
+            $this->errorResponse('Pedido inválido ['.$resultado.']', 400);
         }
         $updatedUser = $this->userRepository->find($user->id);
         $this->successResponse(['user' => $updatedUser]);

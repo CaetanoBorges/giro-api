@@ -16,6 +16,8 @@ interface UserRepositoryInterface extends BaseRepositoryInterface
     public function updatePhone(string $userId, string $newPhone): Session;
     public function verifyEmail(string $userId, string $codigo): bool;
     public function verifyPhone(string $userId, string $codigo): bool;
+    public function sendCodeEmail(string $userId): bool;
+    public function sendCodePhone(string $userId): bool;
     public function getDriverStats(string $driverId): array;
     public function getPassengerStats(string $passengerId): array;
     public function searchUsers(string $query, array $filters = []): array;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Helpers;
+namespace App\Helpers;
 
 class ApiRequests
 {
@@ -23,7 +23,7 @@ class ApiRequests
     static function enviaSMS($numero, $mensagem)
     {
         // get token
-        $enviar = self::HTTPpost("https://app.smshub.ao/api/authentication", ["authId" => "223849641474031576", "secretKey" => 'Rju26xnMYNNt5qTXrzPz6ziVv7q841pxx8Kys1A85gaXx9LJkMTJb8jvxYPQOQQoZW28E6mHpMSVkNMH7B0YG8NWwbjpgPRkxUwS']);
+        $enviar = self::HTTPpost("https://app.smshubangola.com/api/authentication", ["authId" => "160983163940495315", "secretKey" => 'aNjB8hJZ1gu5NKPCNucqfLwnLhMu92i8wQgdoWPinrxDScvPTsGP62OZHCBVzagcVAnSVbkoXfK1qbLVOLGYdXa2bGMLWSH8CVlw']);
         $res = (array) json_decode($enviar);
         $data = (array) $res['data'];
 
@@ -32,7 +32,7 @@ class ApiRequests
         $post['message'] = $mensagem;
 
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, "https://app.smshub.ao/api/sendsms");
+        curl_setopt($ch, CURLOPT_URL, "https://app.smshubangola.com/api/sendsms");
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_POST, 1);
         curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($post));
@@ -51,7 +51,7 @@ class ApiRequests
     static function enviaVariasSMS($numeros, $mensagem)
     {
         // get token
-        $enviar = self::HTTPpost("https://app.smshub.ao/api/authentication", ["authId" => "223849641474031576", "secretKey" => 'Rju26xnMYNNt5qTXrzPz6ziVv7q841pxx8Kys1A85gaXx9LJkMTJb8jvxYPQOQQoZW28E6mHpMSVkNMH7B0YG8NWwbjpgPRkxUwS']);
+        $enviar = self::HTTPpost("https://app.smshubangola.com/api/authentication", ["authId" => "160983163940495315", "secretKey" => 'aNjB8hJZ1gu5NKPCNucqfLwnLhMu92i8wQgdoWPinrxDScvPTsGP62OZHCBVzagcVAnSVbkoXfK1qbLVOLGYdXa2bGMLWSH8CVlw']);
         $res = (array) json_decode($enviar);
         $data = (array) $res['data'];
 
@@ -60,7 +60,7 @@ class ApiRequests
         $post['message'] = $mensagem;
 
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, "https://app.smshub.ao/api/sendsms");
+        curl_setopt($ch, CURLOPT_URL, "https://app.smshubangola.com/api/sendsms");
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_POST, 1);
         curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($post));
@@ -79,7 +79,7 @@ class ApiRequests
     static function setRemetente($nome)
     {
         // get token
-        $enviar = self::HTTPpost("https://app.smshub.ao/api/authentication", ["authId" => "223849641474031576", "secretKey" => 'Rju26xnMYNNt5qTXrzPz6ziVv7q841pxx8Kys1A85gaXx9LJkMTJb8jvxYPQOQQoZW28E6mHpMSVkNMH7B0YG8NWwbjpgPRkxUwS']);
+        $enviar = self::HTTPpost("https://app.smshubangola.com/api/authentication", ["authId" => "160983163940495315", "secretKey" => 'aNjB8hJZ1gu5NKPCNucqfLwnLhMu92i8wQgdoWPinrxDScvPTsGP62OZHCBVzagcVAnSVbkoXfK1qbLVOLGYdXa2bGMLWSH8CVlw']);
         $res = (array) json_decode($enviar);
         $data = (array) $res['data'];
 
@@ -87,7 +87,7 @@ class ApiRequests
         $post['name'] = $nome;
 
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, "https://app.smshub.ao/api/sender");
+        curl_setopt($ch, CURLOPT_URL, "https://app.smshubangola.com/api/sender");
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_POST, 1);
         curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($post));

@@ -169,6 +169,12 @@ if (!function_exists('isValidRequestId')) {
         return preg_match('/^REQ-[0-9]+$/', $id) === 1;
     }
 }
+if (!function_exists('seisDigitosRandom')) {
+    function seisDigitosRandom(): string
+    {
+        return rand(100000, 999999);
+    }
+}
 
 if (!function_exists('calculateDistance')) {
     function calculateDistance(float $lat1, float $lng1, float $lat2, float $lng2): float
